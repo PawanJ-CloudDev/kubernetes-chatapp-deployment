@@ -10,20 +10,29 @@ spec:
       app: frontend
   template:
     metadata:
-      name: frontend-pod
-      namespace: chat-app
-      labels: 
+      labels:
         app: frontend
     spec:
       containers:
-      - name: chatapp-frontend
-        image: trainwithshubham/chatapp-frontend
+      - name: frontend
+        image: pawandevops92/chatapp-frontend:latest
         ports:
         - containerPort: 80
         env:
         - name: NODE_ENV
           value: production
+        # Note: REACT_APP_BACKEND_URL redundant 
+        - name: REACT_APP_BACKEND_URL
+          value: "/api" 
+        
+        # Volume mount 
+        volumeMounts:
+        - name: nginx-conf-volume
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
           
-
-
-
+      # Volumes definition
+      volumes:
+      - name: nginx-conf-volume
+        configMap:
+          name: nginx-config
